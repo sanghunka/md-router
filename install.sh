@@ -48,10 +48,12 @@ PLIST="$APP_PATH/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Add :CFBundleDocumentTypes:0:CFBundleTypeExtensions:2 string mdx" "$PLIST"
 /usr/libexec/PlistBuddy -c "Add :CFBundleDocumentTypes:0:LSItemContentTypes array" "$PLIST"
 /usr/libexec/PlistBuddy -c "Add :CFBundleDocumentTypes:0:LSItemContentTypes:0 string net.daringfireball.markdown" "$PLIST"
-/usr/libexec/PlistBuddy -c "Add :CFBundleDocumentTypes:0:LSItemContentTypes:1 string public.plain-text" "$PLIST"
 
 echo "→ Copying router.py..."
 cp "$SCRIPT_DIR/src/router.py" "$APP_PATH/Contents/Resources/"
+
+echo "→ Signing app bundle..."
+codesign --force --deep --sign - "$APP_PATH"
 
 echo "→ Setting osascript open panel to expanded mode (sidebar visible)..."
 defaults write com.apple.osascript NSNavPanelExpandedStateForOpenMode -bool YES
@@ -63,13 +65,11 @@ echo "→ Re-registering with Launch Services..."
 echo "→ Registering as default markdown handler..."
 if command -v duti &>/dev/null; then
     duti -s "$BUNDLE_ID" net.daringfireball.markdown all
-    duti -s "$BUNDLE_ID" public.plain-text all
     echo "  Done."
 else
     echo "  ⚠ duti not found. Install with: brew install duti"
     echo "  Then run:"
     echo "    duti -s $BUNDLE_ID net.daringfireball.markdown all"
-    echo "    duti -s $BUNDLE_ID public.plain-text all"
 fi
 
 echo ""
